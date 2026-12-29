@@ -80,6 +80,105 @@ button.secondary{background:#293149}
 }
 .result img{max-width:100%;margin-top:10px}
 small{color:#a5abc0}
+ /* KALKULATOR KYRO */
+#calc.active{
+ position:fixed;
+ inset:0;
+ z-index:99;
+ margin:0;
+ padding:0;
+ border:0;
+ border-radius:0;
+ background:#000;
+ overflow-y:auto;
+}
+
+.calc-app{
+ min-height:100vh;
+ background:#000;
+ display:flex;
+ flex-direction:column;
+ padding:15px;
+}
+
+.calc-top{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ color:#aaa;
+ font-size:13px;
+}
+
+.calc-top button{
+ background:#222;
+}
+
+.calc-screen{
+ flex:1;
+ min-height:250px;
+ display:flex;
+ flex-direction:column;
+ justify-content:flex-end;
+ align-items:flex-end;
+ padding:25px 10px;
+ overflow:hidden;
+}
+
+#calc-display{
+ font-size:55px;
+ color:white;
+ overflow-wrap:anywhere;
+ text-align:right;
+ width:100%;
+}
+
+#calc-history{
+ color:#777;
+ font-size:18px;
+ margin-bottom:15px;
+}
+
+.calc-grid{
+ display:grid;
+ grid-template-columns:repeat(4,1fr);
+ gap:12px;
+ padding-bottom:15px;
+}
+
+.calc-grid button{
+ height:85px;
+ border-radius:50%;
+ background:#202020;
+ color:white;
+ font-size:30px;
+ font-weight:400;
+ margin:0;
+}
+
+.calc-grid .c-green{
+ color:#20c878;
+}
+
+.calc-grid .c-red{
+ color:#ff5360;
+}
+
+.calc-grid .equal{
+ background:#20c878;
+ color:white;
+ border-radius:30px;
+ grid-row:span 1;
+}
+
+.calc-grid button:active{
+ opacity:.6;
+ transform:scale(.94);
+}
+
+@media(max-height:650px){
+ .calc-screen{min-height:140px}
+ .calc-grid button{height:60px}
+ }
 #qrcode{background:white;padding:12px;width:max-content;margin:15px auto}
 footer{text-align:center;padding:30px;color:#737b91;font-size:12px}
 @media(min-width:650px){
@@ -171,7 +270,7 @@ footer{text-align:center;padding:30px;color:#737b91;font-size:12px}
 
  <section class="panel" id="resize">
   <h2>📐 Resize Foto</h2>
-  <input type="file" id="rfile" accept="image/*">
+  <input type="file" id="cfile" accept="image/*">
   <input type="number" id="rw" placeholder="Lebar (pixel)">
   <input type="number" id="rh" placeholder="Tinggi (pixel)">
   <button onclick="resizeImage()">Ubah Ukuran</button>
@@ -194,13 +293,46 @@ footer{text-align:center;padding:30px;color:#737b91;font-size:12px}
   </div>
  </section>
 
- <section class="panel" id="calc">
-  <h2>🧮 Kalkulator</h2>
-  <input id="display" placeholder="Masukkan perhitungan">
-  <button onclick="calculate()">Hitung</button>
-  <button class="secondary" onclick="document.getElementById('display').value=''">Hapus</button>
-  <div class="result" id="calcresult">Hasil akan muncul di sini.</div>
- </section>
+<section class="panel" id="calc">
+ <div class="calc-app">
+  <div class="calc-top">
+   <button onclick="closeCalc()">← Kembali</button>
+   <span>KYRO CALCULATOR</span>
+  </div>
+
+  <div class="calc-screen">
+   <div id="calc-history"></div>
+   <div id="calc-display">0</div>
+  </div>
+
+  <div class="calc-grid">
+   <button class="c-red" onclick="calcClear()">C</button>
+   <button class="c-green" onclick="calcPercent()">%</button>
+   <button class="c-green" onclick="calcDelete()">⌫</button>
+   <button class="c-green" onclick="calcInput('/')">÷</button>
+
+   <button onclick="calcInput('7')">7</button>
+   <button onclick="calcInput('8')">8</button>
+   <button onclick="calcInput('9')">9</button>
+   <button class="c-green" onclick="calcInput('*')">×</button>
+
+   <button onclick="calcInput('4')">4</button>
+   <button onclick="calcInput('5')">5</button>
+   <button onclick="calcInput('6')">6</button>
+   <button class="c-green" onclick="calcInput('-')">−</button>
+
+   <button onclick="calcInput('1')">1</button>
+   <button onclick="calcInput('2')">2</button>
+   <button onclick="calcInput('3')">3</button>
+   <button class="c-green" onclick="calcInput('+')">+</button>
+
+   <button class="c-green" onclick="calcInput('(')">(</button>
+   <button onclick="calcInput('0')">0</button>
+   <button onclick="calcInput('.')">,</button>
+   <button class="equal" onclick="calcEqual()">=</button>
+  </div>
+ </div>
+</section>
 
  <section class="panel" id="pass">
   <h2>🔐 Password Generator</h2>
@@ -321,16 +453,69 @@ function countWords(){
  'Kata: '+words+' | Karakter: '+t.length;
 }
 
-function calculate(){
- let v=document.getElementById('display').value.trim();
- if(!/^[0-9+\-*/().%\s]+$/.test(v))return alert('Perhitungan tidak valid!');
- try{
-  let result=Function('"use strict";return ('+v+')')();
-  document.getElementById('calcresult').textContent=
-  Number.isFinite(result)?'Hasil: '+result:'Hasil tidak valid';
- }catch(e){
-  document.getElementById('calcresult').textContent='Perhitungan salah!';
+let calcValue = '';
+let calcFinished = false;
+
+function calcUpdate(){
+ document.getElementById('calc-display').textContent =
+ calcValue || '0';
+}
+
+function calcInput(v){
+ if(calcFinished && /[0-9.]/.test(v)){
+  calcValue='';
  }
+ calcFinished=false;
+
+ calcValue+=v;
+ calcUpdate();
+}
+
+function calcClear(){
+ calcValue='';
+ calcFinished=false;
+ document.getElementById('calc-history').textContent='';
+ calcUpdate();
+}
+
+function calcDelete(){
+ calcValue=calcValue.slice(0,-1);
+ calcUpdate();
+}
+
+function calcPercent(){
+ if(!calcValue)return;
+ calcValue+=' / 100';
+ calcUpdate();
+}
+
+function calcEqual(){
+ if(!calcValue)return;
+
+ try{
+  if(!/^[0-9+\-*/().\s]+$/.test(calcValue)){
+   throw Error();
+  }
+
+  let result=Function('"use strict";return ('+calcValue+')')();
+
+  if(!Number.isFinite(result))throw Error();
+
+  document.getElementById('calc-history').textContent=
+  calcValue.replace(/\*/g,'×').replace(/\//g,'÷')+' =';
+
+  calcValue=String(Number(result.toPrecision(12)));
+  calcFinished=true;
+  calcUpdate();
+
+ }catch(e){
+  document.getElementById('calc-display').textContent='Error';
+  calcValue='';
+ }
+}
+
+function closeCalc(){
+ document.getElementById('calc').classList.remove('active');
 }
 
 function generatePassword(){
