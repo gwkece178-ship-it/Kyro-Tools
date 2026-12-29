@@ -1,0 +1,376 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KYRO TOOLS</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ background:#080a12;color:#fff;
+ font-family:Arial,sans-serif;
+ min-height:100vh;
+}
+header{
+ padding:20px;
+ background:#101321;
+ border-bottom:1px solid #252a3b;
+ position:sticky;top:0;z-index:5;
+}
+.logo{font-size:25px;font-weight:900;color:#8b7cff}
+.logo span{color:white}
+header p{font-size:12px;color:#9298ae;margin-top:5px}
+main{max-width:950px;margin:auto;padding:20px}
+.hero{
+ padding:25px 20px;
+ border-radius:20px;
+ background:linear-gradient(130deg,#27205d,#11182f,#101321);
+ margin-bottom:22px;
+}
+.hero h1{font-size:27px;margin-bottom:10px}
+.hero p{color:#c1c4d5;font-size:13px;line-height:1.6}
+.search{
+ width:100%;padding:15px;margin:18px 0;
+ border-radius:12px;border:1px solid #30364b;
+ background:#151a29;color:white;outline:none;
+}
+h2{font-size:18px;margin:20px 0 15px}
+.tools{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:12px;
+}
+.tool{
+ background:#121625;border:1px solid #252c40;
+ padding:18px 13px;border-radius:15px;
+ cursor:pointer;transition:.2s;
+}
+.tool:active{transform:scale(.97)}
+.tool .ico{font-size:27px;margin-bottom:12px}
+.tool h3{font-size:14px;margin-bottom:6px}
+.tool p{font-size:11px;color:#9ca3b8;line-height:1.5}
+.panel{
+ display:none;background:#121625;
+ border:1px solid #293047;
+ border-radius:17px;padding:20px;margin-top:20px;
+}
+.panel.active{display:block}
+.panel h2{margin:0 0 17px}
+input,textarea,select{
+ width:100%;padding:13px;
+ margin:7px 0 13px;
+ background:#090d18;color:white;
+ border:1px solid #343b52;
+ border-radius:10px;outline:none;
+}
+textarea{resize:vertical;min-height:110px}
+button{
+ padding:13px 17px;border:0;
+ border-radius:10px;background:#7565ed;
+ color:white;font-weight:bold;cursor:pointer;
+ margin:4px 3px 4px 0;
+}
+button.secondary{background:#293149}
+.result{
+ margin-top:15px;padding:13px;
+ background:#090d18;border-radius:10px;
+ overflow-wrap:anywhere;color:#c8c9ff;
+}
+.result img{max-width:100%;margin-top:10px}
+small{color:#a5abc0}
+#qrcode{background:white;padding:12px;width:max-content;margin:15px auto}
+footer{text-align:center;padding:30px;color:#737b91;font-size:12px}
+@media(min-width:650px){
+ .tools{grid-template-columns:repeat(4,1fr)}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">KYRO <span>TOOLS.</span></div>
+ <p>All tools you need, in one place.</p>
+</header>
+
+<main>
+ <section class="hero">
+  <h1>Tools made simple.</h1>
+  <p>Selamat datang di KYRO TOOLS.
+  Gunakan berbagai alat online gratis dan praktis
+  langsung dari browser kamu.</p>
+ </section>
+
+ <input class="search" id="search"
+ placeholder="Cari tools..." oninput="searchTools()">
+
+ <h2>⚡ Semua Tools</h2>
+
+ <div class="tools" id="tools">
+
+  <div class="tool" data-name="kompres foto" onclick="openTool('compress')">
+   <div class="ico">🖼️</div>
+   <h3>Kompres Foto</h3>
+   <p>Kecilkan ukuran file gambar.</p>
+  </div>
+
+  <div class="tool" data-name="ubah ukuran resize foto" onclick="openTool('resize')">
+   <div class="ico">📐</div>
+   <h3>Resize Foto</h3>
+   <p>Ubah lebar dan tinggi gambar.</p>
+  </div>
+
+  <div class="tool" data-name="qr code generator" onclick="openTool('qr')">
+   <div class="ico">▦</div>
+   <h3>QR Generator</h3>
+   <p>Buat QR Code dari teks atau link.</p>
+  </div>
+
+  <div class="tool" data-name="penghitung kata word counter" onclick="openTool('words')">
+   <div class="ico">📝</div>
+   <h3>Word Counter</h3>
+   <p>Hitung kata dan karakter.</p>
+  </div>
+
+  <div class="tool" data-name="kalkulator calculator" onclick="openTool('calc')">
+   <div class="ico">🧮</div>
+   <h3>Kalkulator</h3>
+   <p>Hitung angka dengan mudah.</p>
+  </div>
+
+  <div class="tool" data-name="password generator" onclick="openTool('pass')">
+   <div class="ico">🔐</div>
+   <h3>Password Generator</h3>
+   <p>Buat password acak.</p>
+  </div>
+
+  <div class="tool" data-name="color picker warna" onclick="openTool('color')">
+   <div class="ico">🎨</div>
+   <h3>Color Picker</h3>
+   <p>Pilih dan salin kode warna.</p>
+  </div>
+
+  <div class="tool" data-name="convert gambar format" onclick="openTool('convert')">
+   <div class="ico">🔄</div>
+   <h3>Image Converter</h3>
+   <p>Ubah format gambar.</p>
+  </div>
+
+ </div>
+
+ <section class="panel" id="compress">
+  <h2>🖼️ Kompres Foto</h2>
+  <input type="file" id="cfile" accept="image/*">
+  <label>Kualitas gambar</label>
+  <input type="range" id="quality" min="10" max="100" value="70">
+  <small id="qvalue">70%</small>
+  <button onclick="compress()">Kompres Sekarang</button>
+  <div class="result" id="cresult"></div>
+ </section>
+
+ <section class="panel" id="resize">
+  <h2>📐 Resize Foto</h2>
+  <input type="file" id="rfile" accept="image/*">
+  <input type="number" id="rw" placeholder="Lebar (pixel)">
+  <input type="number" id="rh" placeholder="Tinggi (pixel)">
+  <button onclick="resizeImage()">Ubah Ukuran</button>
+  <div class="result" id="rresult"></div>
+ </section>
+
+ <section class="panel" id="qr">
+  <h2>▦ QR Generator</h2>
+  <input id="qrtext" placeholder="Masukkan teks atau link">
+  <button onclick="makeQR()">Buat QR Code</button>
+  <div id="qrcode"></div>
+  <button class="secondary" onclick="downloadQR()">Download QR</button>
+ </section>
+
+ <section class="panel" id="words">
+  <h2>📝 Word Counter</h2>
+  <textarea id="wordtext" placeholder="Masukkan tulisan..." oninput="countWords()"></textarea>
+  <div class="result" id="wordresult">
+   Kata: 0 | Karakter: 0
+  </div>
+ </section>
+
+ <section class="panel" id="calc">
+  <h2>🧮 Kalkulator</h2>
+  <input id="display" placeholder="Masukkan perhitungan">
+  <button onclick="calculate()">Hitung</button>
+  <button class="secondary" onclick="document.getElementById('display').value=''">Hapus</button>
+  <div class="result" id="calcresult">Hasil akan muncul di sini.</div>
+ </section>
+
+ <section class="panel" id="pass">
+  <h2>🔐 Password Generator</h2>
+  <input type="number" id="plen" value="16" min="8" max="64">
+  <button onclick="generatePassword()">Buat Password</button>
+  <div class="result" id="passresult"></div>
+  <button class="secondary" onclick="copyText('passresult')">Salin Password</button>
+ </section>
+
+ <section class="panel" id="color">
+  <h2>🎨 Color Picker</h2>
+  <input type="color" id="colorinput" value="#7565ed" oninput="showColor()">
+  <div class="result" id="colorresult">#7565ED</div>
+  <button onclick="copyText('colorresult')">Salin HEX</button>
+ </section>
+
+ <section class="panel" id="convert">
+  <h2>🔄 Image Converter</h2>
+  <input type="file" id="ifile" accept="image/*">
+  <select id="iformat">
+   <option value="image/png">PNG</option>
+   <option value="image/jpeg">JPG</option>
+   <option value="image/webp">WEBP</option>
+  </select>
+  <button onclick="convertImage()">Konversi Gambar</button>
+  <div class="result" id="iresult"></div>
+ </section>
+
+</main>
+
+<footer>
+ KYRO TOOLS © 2026<br>
+ Simple tools for everyone.
+</footer>
+
+<script>
+function openTool(id){
+ document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.getElementById(id).scrollIntoView({behavior:'smooth'});
+}
+
+function searchTools(){
+ let q=document.getElementById('search').value.toLowerCase();
+ document.querySelectorAll('.tool').forEach(t=>{
+  t.style.display=t.dataset.name.includes(q)?'block':'none';
+ });
+}
+
+const quality=document.getElementById('quality');
+quality.oninput=()=>document.getElementById('qvalue').textContent=quality.value+'%';
+
+function loadImage(file,callback){
+ if(!file)return alert('Pilih gambar terlebih dahulu!');
+ let img=new Image();
+ img.onload=()=>callback(img);
+ img.onerror=()=>alert('Gambar tidak bisa dibuka.');
+ img.src=URL.createObjectURL(file);
+}
+
+function compress(){
+ let file=document.getElementById('cfile').files[0];
+ loadImage(file,img=>{
+  let canvas=document.createElement('canvas');
+  canvas.width=img.width;canvas.height=img.height;
+  canvas.getContext('2d').drawImage(img,0,0);
+  canvas.toBlob(blob=>{
+   if(!blob)return alert('Gagal kompres');
+   let url=URL.createObjectURL(blob);
+   document.getElementById('cresult').innerHTML=
+   'Ukuran asli: '+(file.size/1024).toFixed(1)+' KB<br>'+
+   'Ukuran baru: '+(blob.size/1024).toFixed(1)+' KB<br>'+
+   '<a download="kyro-compressed.jpg" href="'+url+'">⬇ Download Foto</a>';
+  },'image/jpeg',quality.value/100);
+ });
+}
+
+function resizeImage(){
+ let file=document.getElementById('rfile').files[0];
+ let w=Number(document.getElementById('rw').value);
+ let h=Number(document.getElementById('rh').value);
+ if(!w||!h||w>10000||h>10000)return alert('Masukkan ukuran yang valid!');
+ loadImage(file,img=>{
+  let canvas=document.createElement('canvas');
+  canvas.width=w;canvas.height=h;
+  canvas.getContext('2d').drawImage(img,0,0,w,h);
+  canvas.toBlob(blob=>{
+   let url=URL.createObjectURL(blob);
+   document.getElementById('rresult').innerHTML=
+   '<img src="'+url+'"><br><a download="kyro-resize.png" href="'+url+'">⬇ Download</a>';
+  },'image/png');
+ });
+}
+
+function makeQR(){
+ let text=document.getElementById('qrtext').value.trim();
+ if(!text)return alert('Masukkan teks atau link!');
+ if(typeof QRCode==='undefined')return alert('QR library belum tersedia. Periksa internet.');
+ let box=document.getElementById('qrcode');
+ box.innerHTML='';
+ new QRCode(box,{text:text,width:200,height:200});
+}
+
+function downloadQR(){
+ let box=document.getElementById('qrcode');
+ let img=box.querySelector('img');
+ let canvas=box.querySelector('canvas');
+ let url=canvas?canvas.toDataURL('image/png'):img?.src;
+ if(!url)return alert('Buat QR terlebih dahulu!');
+ let a=document.createElement('a');
+ a.href=url;a.download='kyro-qr.png';a.click();
+}
+
+function countWords(){
+ let t=document.getElementById('wordtext').value;
+ let words=t.trim()?t.trim().split(/\s+/).length:0;
+ document.getElementById('wordresult').textContent=
+ 'Kata: '+words+' | Karakter: '+t.length;
+}
+
+function calculate(){
+ let v=document.getElementById('display').value.trim();
+ if(!/^[0-9+\-*/().%\s]+$/.test(v))return alert('Perhitungan tidak valid!');
+ try{
+  let result=Function('"use strict";return ('+v+')')();
+  document.getElementById('calcresult').textContent=
+  Number.isFinite(result)?'Hasil: '+result:'Hasil tidak valid';
+ }catch(e){
+  document.getElementById('calcresult').textContent='Perhitungan salah!';
+ }
+}
+
+function generatePassword(){
+ let len=Number(document.getElementById('plen').value);
+ if(!Number.isInteger(len)||len<8||len>64)return alert('Panjang 8-64 karakter!');
+ let chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*';
+ let array=new Uint32Array(len);
+ crypto.getRandomValues(array);
+ let pass=Array.from(array,x=>chars[x%chars.length]).join('');
+ document.getElementById('passresult').textContent=pass;
+}
+
+function showColor(){
+ document.getElementById('colorresult').textContent=
+ document.getElementById('colorinput').value.toUpperCase();
+}
+
+function copyText(id){
+ let text=document.getElementById(id).textContent;
+ navigator.clipboard.writeText(text).then(()=>alert('Berhasil disalin!'))
+ .catch(()=>alert('Gagal menyalin.'));
+}
+
+function convertImage(){
+ let file=document.getElementById('ifile').files[0];
+ let format=document.getElementById('iformat').value;
+ loadImage(file,img=>{
+  let canvas=document.createElement('canvas');
+  canvas.width=img.width;canvas.height=img.height;
+  canvas.getContext('2d').drawImage(img,0,0);
+  canvas.toBlob(blob=>{
+   if(!blob)return alert('Gagal konversi!');
+   let url=URL.createObjectURL(blob);
+   let ext=format==='image/jpeg'?'jpg':format.split('/')[1];
+   document.getElementById('iresult').innerHTML=
+   '<img src="'+url+'"><br>'+
+   '<a download="kyro-image.'+ext+'" href="'+url+'">⬇ Download '+ext.toUpperCase()+'</a>';
+  },format,.92);
+ });
+}
+</script>
+</body>
+</html>
