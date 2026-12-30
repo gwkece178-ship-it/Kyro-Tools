@@ -557,5 +557,25 @@ function convertImage(){
  });
 }
 </script>
+ <section class="panel" id="video-compressor">
+  <h2>🎬 Kompres Video</h2>
+  <p>Perkecil ukuran video untuk TikTok dan WhatsApp.</p>
+
+  <input type="file" id="videoFile" accept="video/*">
+
+  <label>Kualitas kompresi</label>
+  <select id="videoQuality">
+    <option value="28">Seimbang</option>
+    <option value="32">Ukuran lebih kecil</option>
+    <option value="24">Kualitas lebih tinggi</option>
+  </select>
+
+  <button onclick="compressVideo()">Kompres Sekarang</button>
+
+  <p id="videoStatus">FFmpeg belum dimuat.</p>
+  <a id="videoDownload" style="display:none" download="kyro-compressed.mp4">
+    Download Video
+  </a>
+ </section>
 </body>
 </html>
